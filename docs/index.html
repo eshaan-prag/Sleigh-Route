@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en-ZA" data-season="santa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sleigh Route</title>
+<meta name="description" content="Plan Santa's trip round 50 South African towns, watch three algorithms shorten it, then try to beat them.">
+<meta property="og:title" content="Sleigh Route">
+<meta property="og:description" content="Plan Santa's trip round 50 South African towns, watch three algorithms shorten it, then try to beat them.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/preview.png">
+<link rel="icon" href="assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Nunito:wght@500;700&display=swap">
+<link rel="stylesheet" href="css/frames.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <h1 class="logo">Sleigh Route</h1>
+  <nav class="tabs" aria-label="Pages">
+    <a href="#play" id="tab-play">Play</a>
+    <a href="#how" id="tab-how">How it works</a>
+  </nav>
+  <div class="switches">
+    <button type="button" class="switch" id="santa" role="switch" aria-checked="true">Santa mode</button>
+    <button type="button" class="switch" id="sound" role="switch" aria-checked="false">Sound</button>
+  </div>
+</header>
+
+<main id="view-play" class="game">
+  <div class="stage" id="stage">
+    <div class="world" id="world">
+      <canvas id="ground" aria-hidden="true"></canvas>
+      <canvas id="actors" aria-hidden="true"></canvas>
+      <div id="labels" class="labels" aria-hidden="true"></div>
+      <div id="pins" class="pins" role="group" aria-label="Towns on the map. Use the arrow keys to move between them."></div>
+      <div id="sign" class="sign" hidden>
+        <strong id="sign-name"></strong>
+        <span id="sign-note"></span>
+        <button type="button" class="wood" id="sign-start" hidden>Start here</button>
+      </div>
+    </div>
+  </div>
+  <div class="chip" id="chip" aria-hidden="true" hidden></div>
+  <button type="button" class="wood zoom" id="zoom">Zoom in</button>
+
+  <section class="panel plan" id="plan" aria-label="Plan the trip">
+    <h2>Plan the trip</h2>
+    <label for="preset">Towns</label>
+    <select id="preset"></select>
+    <label for="start">Start and finish</label>
+    <select id="start"></select>
+    <fieldset id="begin">
+      <legend>2-opt and annealing begin with</legend>
+      <label class="choice"><input type="radio" name="begin" value="nearest" checked><span>Nearest-town route</span></label>
+      <label class="choice"><input type="radio" name="begin" value="tangle"><span>Random tangle</span></label>
+    </fieldset>
+    <button type="button" class="wood" id="open-list">Choose towns from a list</button>
+  </section>
+
+  <section class="talk" aria-label="Eshy the elf">
+    <canvas id="elf" width="40" height="40" aria-hidden="true"></canvas>
+    <div class="panel says">
+      <h2 class="nameplate">Eshy</h2>
+      <p id="words" aria-hidden="true"></p>
+      <p id="words-live" class="unseen" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="tools" aria-label="Tools">
+    <div class="bar" id="plan-tools">
+      <div class="slots" role="radiogroup" aria-label="Method">
+        <button type="button" class="slot" role="radio" data-method="nearest"><canvas data-icon="toolNearest"></canvas><span>Nearest town</span></button>
+        <button type="button" class="slot" role="radio" data-method="twoOpt"><canvas data-icon="toolTwoOpt"></canvas><span>2-opt</span></button>
+        <button type="button" class="slot" role="radio" data-method="anneal"><canvas data-icon="toolAnneal"></canvas><span>Annealing</span></button>
+      </div>
+      <div class="actions">
+        <button type="button" class="holly" id="play">Play</button>
+        <button type="button" class="wood" id="step">Step</button>
+        <button type="button" class="wood" id="speed" aria-label="Speed: normal">1×</button>
+        <button type="button" class="holly" id="fly">Fly</button>
+        <button type="button" class="wood" id="to-puzzle"><canvas data-icon="toolDraw"></canvas><span>Beat the algorithm</span></button>
+      </div>
+    </div>
+    <div class="bar" id="puzzle-tools" hidden>
+      <div class="actions">
+        <button type="button" class="wood" id="undo">Undo</button>
+        <button type="button" class="wood" id="clear">Start over</button>
+        <button type="button" class="wood" id="show-best" aria-pressed="false">Show the best route</button>
+        <button type="button" class="holly" id="puzzle-fly">Fly mine</button>
+        <button type="button" class="wood" id="copy">Copy my score</button>
+        <button type="button" class="wood" id="new-puzzle">New puzzle</button>
+        <button type="button" class="wood" id="to-plan">Back to planning</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="side" id="side">
+    <section class="panel night" aria-label="Tonight">
+      <div class="sky"><canvas id="sky" width="132" height="30" aria-hidden="true"></canvas><output id="clock">20:00</output></div>
+      <dl>
+        <div><dt id="flown-label">Flown</dt><dd id="flown">0 km</dd></div>
+        <div><dt>Towns left</dt><dd id="left">49</dd></div>
+        <div><dt>Speed needed</dt><dd id="needed"></dd></div>
+      </dl>
+    </section>
+    <section class="panel ledger" aria-label="Route distances">
+      <h2>Round-trip distance</h2>
+      <ol id="ledger"></ol>
+      <figure id="progress">
+        <figcaption><span id="progress-title">Distance as it works</span><span id="progress-now"></span></figcaption>
+        <svg id="chart" role="img" aria-label="Line chart of the route distance at each step"></svg>
+      </figure>
+    </section>
+  </aside>
+</main>
+
+<main id="view-how" class="how" hidden></main>
+
+<dialog id="list" class="panel" aria-labelledby="list-title">
+  <h2 id="list-title">Choose the towns</h2>
+  <div id="list-body"></div>
+  <div class="actions">
+    <button type="button" class="wood" id="list-all">All 50</button>
+    <button type="button" class="wood" id="list-none">Clear</button>
+    <button type="button" class="holly" id="list-done">Done</button>
+  </div>
+  <p id="list-note" role="status"></p>
+</dialog>
+
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/solver.js"></script>
+<script src="js/world.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/how.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
